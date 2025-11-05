@@ -1,0 +1,81 @@
+@extends('layouts.app')
+
+@section('css')
+<link rel="stylesheet" type="text/css" href="{{ asset('lib/sweetalert/css/sweetalert.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('lib/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('pages/data-table/css/buttons.dataTables.min.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('lib/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css') }}">
+
+@endsection
+
+@section('title')
+Tạo đề nghị thanh toán CPVC
+@endsection
+
+@section('content')
+<div ng-controller="Warehouse">
+    @include('warehouse.delivery_payment_requests.form')
+    <hr>
+    <div class="text-right">
+        <button type="button" class="btn btn-success btn-cons" ng-click="submit()" ng-disabled="loading.submit || !form.can_submit">
+            <i ng-if="!loading.submit" class="fa fa-save"></i>
+            <i ng-if="loading.submit" class="fa fa-spin fa-spinner"></i>
+            Gửi
+        </button>
+        <a href="{{ route('deliveryPaymentRequest.index') }}" class="btn btn-danger btn-cons">
+            <i class="fa fa-remove"></i> Hủy
+        </a>
+    </div>
+</div>
+@endsection
+
+@section('script')
+<script src="{{ asset('lib/sweetalert/js/sweetalert.min.js') }}"></script>
+<script src="{{ asset('pages/advance-elements/moment-with-locales.min.js') }}"></script>
+@include('partials.classes.warehouse.DeliveryPaymentRequestDetailActivity')
+@include('partials.classes.warehouse.DeliveryPaymentRequestDetail')
+@include('partials.classes.warehouse.DeliveryPaymentRequest')
+<script>
+app.controller('Warehouse', function($scope, $http, $location) {
+    $scope.loading = {};
+    $scope.form = new DeliveryPaymentRequest({});
+
+    $scope.submit = function() {
+        $scope.loading.submit = true;
+        let data = $scope.form.submit_data;
+        data = jsonToFormData(data);
+        $scope.addition_attachments.forEach((val, index) => {
+            data.append('attachments[]', $('#document' + index).get(0).files[0]);
+        });
+        $.ajax({
+            type: 'POST',
+            url: "{{ route('deliveryPaymentRequest.store') }}",
+            headers: {
+                'X-CSRF-TOKEN': CSRF_TOKEN
+            },
+            processData: false,
+            contentType: false,
+            data: data,
+            success: function(response) {
+                if (response.success) {
+                    toastr.success(response.message);
+                    window.location.href = "{{ route('deliveryPaymentRequest.index') }}";
+                } else {
+                    $scope.errors = response.errors;
+                    toastr.warning(response.message);
+                }
+            },
+            error: function() {
+                toastr.error('Đã có lỗi xảy ra');
+            },
+            complete: function() {
+                $scope.loading.submit = false;
+                $scope.$applyAsync();
+            }
+        });
+    }
+
+    @include('warehouse.delivery_payment_requests.formJs')
+})
+</script>
+@endsection

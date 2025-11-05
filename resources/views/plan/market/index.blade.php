@@ -1,0 +1,176 @@
+@extends('layouts.app')
+@section('css')
+    <link rel="stylesheet" type="text/css"
+          href="{{ asset('lib/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('pages/data-table/css/buttons.dataTables.min.css') }}">
+    <link rel="stylesheet" type="text/css"
+          href="{{ asset('lib/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css') }}">
+@endsection
+@section('title')
+    Danh sách kế hoạch phát triển thị trường của nhân viên
+@endsection
+@section('content')
+    <div ng-cloak>
+        <div class="row" ng-controller="MarketEmployee">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-block">
+                       <table id="table-list"></table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="selectTemplatePrint" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog modal-lg" style="width: 30%">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="semi-bold">Chọn in kế hoạch PTTT của nhân viên</h4>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <div class="border-checkbox-section">
+                                    <div class="border-checkbox-group border-checkbox-group-primary mr-4">
+                                        <input class="border-checkbox" name="type_check" type="radio" id="print_detail">
+                                        <label class="border-checkbox-label m-0" for="print_detail">In chi tiết</label>
+                                    </div>
+
+                                    <div class="border-checkbox-group border-checkbox-group-primary mr-4">
+                                        <input class="border-checkbox" name="type_check" type="radio" id="print_province">
+                                        <label class="border-checkbox-label m-0" for="print_province">In theo thị trường</label>
+                                    </div>
+
+                                    <div class="border-checkbox-group border-checkbox-group-primary">
+                                        <input class="border-checkbox" name="type_check" type="radio" id="print_month">
+                                        <label class="border-checkbox-label m-0" for="print_month">In theo tháng</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <button type="button" class="btn btn-success btn-cons" ng-click="handlePrint()">
+                                    <i class="fa fa-print"></i> IN
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.modal-content -->
+                </div>
+                <!-- /.modal-dialog -->
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('script')
+    <script src="{{ asset('pages/advance-elements/moment-with-locales.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
+
+    <script>
+        app.controller('MarketEmployee', function ($scope, $http) {
+            $scope.search = {};
+
+            let table = new DATATABLE('table-list', {
+                ajax: {
+                    url: '{!! route('plan_market_employee.searchData') !!}',
+                    data: function (d, context) {
+                        DATATABLE.mergeSearch(d, context);
+                        d._type = '{{$_type}}';
+                        $scope.search = d;
+                    }
+                },
+                columns: [
+                    {data: 'DT_RowIndex', orderable: false, title: "STT"},
+                    {data: 'code', orderable: false,title: "Số phiếu"},
+                    {data: 'year', orderable: false,title: "Năm"},
+                    {data: 'created_by', orderable: false ,title: "Nhân viên"},
+                    {data: 'total_order_quantity', title: "SL Báo giá"},
+                    {data: 'total_order_quantity_value',title: "Giá trị báo giá"},
+                    {data: 'created_at',orderable: false, title: "Ngày lập"},
+                    {data: 'approved_by',orderable: false, title: "Người duyệt"},
+                    {data: 'approved_time',orderable: false, title: "Ngày duyệt"},
+                    {data: 'status',orderable: false,title: "Trạng thái"},
+                    {data: 'action',orderable: false, title: "Hành động"}
+                ],
+                search_columns: [
+                    {
+                        data: 'employee_id', search_type: "select", placeholder: "Nhân viên",
+                        column_data: EMPLOYEES
+                    },
+                    {
+                        data: 'year', search_type: "select", placeholder: "Năm",
+                        column_data: @json($years)
+                    },
+                    {
+                        data: 'approved_by', search_type: "select", placeholder: "Người duyệt",
+                        column_data: EMPLOYEES
+                    },
+                    {
+                    data: 'status', search_type: 'select', placeholder: "Trạng thái",
+                    column_data: @json(App\Model\Plan\Market\MarketEmployeePlan::STATUSES)
+                },
+                ],
+                search_by_info: true,
+                search_by_time: false,
+                create_link: "{{ route('plan_market_employee.create') }}",
+                print_link_with_params: true,
+                export_link_with_params: true,
+            }).datatable;
+            let popOverSettings = {
+                placement: 'right',
+                container: 'body',
+                html: true,
+                selector: '.product-name',
+                trigger: 'hover',
+                content: function () {
+                    return $(this).next('.product-attributes').html();
+                }
+            }
+
+            $(document).on('click', '.print-button2', function(event) {
+                let url = "{{ route('plan_market_employee.printList') }}" ;
+                window.open( url + "?" + $.param($scope.search), "_blank");
+            })
+
+            $(document).on('click', '.export-button2', function(event) {
+                let url = "{{ route('plan_market_employee.exportList') }}" ;
+                window.open( url + "?" + $.param($scope.search), "_blank");
+            })
+
+            $('body').popover(popOverSettings);
+
+            $scope.plan_id = 0;
+            $(document).on('click', '.print-plan', function (event) {
+                event.preventDefault();
+                $scope.plan_id = $(this).data('id');
+                console.log($scope.plan_id);
+                $scope.$applyAsync();
+                $('#selectTemplatePrint').modal('show')
+            })
+
+            $scope.handlePrint = function () {
+                let url = "{{ route('plan_market_employee.print', ['id' => 'plan_id']) }}?";
+                url = url.replace('plan_id', $scope.plan_id);
+
+                if ($('#print_detail').is(':checked')) {
+                    url += '&print_type=detail';
+                    window.open(url, '_blank').focus();
+                }
+
+                if ($('#print_province').is(':checked')) {
+                    url += '&print_type=province';
+                    window.open(url, '_blank').focus();
+                }
+
+                if ($('#print_month').is(':checked')) {
+                    url += '&print_type=month';
+                    window.open(url, '_blank').focus();
+                }
+            }
+        })
+    </script>
+    @include('partials.confirm')
+@endsection

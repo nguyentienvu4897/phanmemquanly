@@ -1,0 +1,79 @@
+@extends('layouts.app')
+
+@section('css')
+    <link rel="stylesheet" type="text/css" href="{{ asset('lib/sweetalert/css/sweetalert.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('lib/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('pages/data-table/css/buttons.dataTables.min.css') }}">
+@endsection
+@section('title')
+    Sửa yêu cầu làm dịch vụ
+@endsection
+
+@section('content')
+    <div ng-controller="Sale">
+        @include('sale.service_export_requests.form')
+    </div>
+@endsection
+
+@section('script')
+    <script src="{{ asset('lib/sweetalert/js/sweetalert.min.js') }}"></script>
+    <script src="{{ asset('pages/advance-elements/moment-with-locales.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('pages/ckeditor/ckeditor.js') }}"></script>
+    @include('partials.classes.sale.ServiceExportRequestItem')
+    @include('partials.classes.sale.ServiceExportRequestCost')
+    @include('partials.classes.sale.ServiceExportRequest')
+    <script>
+        app.controller('Sale', function ($scope, $http, $sce, $rootScope) {
+            $scope.loading = {};
+            $scope.form = new ServiceExportRequest(@json($data));
+
+            @include('sale.service_export_requests.formJs')
+
+            $scope.submit = function(status = 3) {
+                $scope.loading.submit = true;
+                let data = {
+                    contractable_id: $scope.form.contractable_id,
+                    contractable_type: $scope.form.contractable_type,
+                    note: $scope.form.note,
+                    items: $scope.form.items.filter(i => i.need_export).map(i => i.submit_data),
+                    costs: $scope.form.costs.filter(i => i.need_export).map(i => i.submit_data),
+                    revenue_costs: $scope.form.revenue_costs.filter(i => i.need_export).map(i => i.submit_data),
+                    status
+                }
+                data = jsonToFormData(data);
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ route('serviceExportRequest.update', $data['id']) }}",
+                    headers: {
+                        'X-CSRF-TOKEN': CSRF_TOKEN
+                    },
+                    processData: false,
+                    contentType: false,
+                    data: data,
+                    success: function(response) {
+                        if (response.success) {
+                            toastr.success(response.message);
+                            window.location.href = "{{ route('serviceExportRequest.index') }}";
+                        } else {
+                            $scope.errors = response.errors;
+                            toastr.warning(response.message);
+                            $scope.loading.submit = false;
+
+                        }
+                    },
+                    error: function() {
+                        toastr.error('Đã có lỗi xảy ra');
+                        $scope.loading.submit = false;
+
+                    },
+                    complete: function() {
+                        $scope.$applyAsync();
+                    }
+                });
+            }
+
+        });
+    </script>
+@endsection

@@ -1,0 +1,382 @@
+<div class="row">
+    <div class="col-md-12 p-b-15">
+        <ul class="nav nav-tabs  tabs nav-quotation nav-quotation-detail" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#chuyen_xe" role="tab" aria-expanded="true">Chuyến
+                    xe</a>
+            </li>
+            <li class="nav-item">
+               <a class="nav-link" data-toggle="tab" href="#hach_toan" role="tab"
+                  aria-expanded="false">
+                  Hạch toán
+               </a>
+            </li>
+        </ul>
+        <div class="tab-content tab-custom">
+            <div class="tab-pane p-0 active" id="chuyen_xe">
+               <div class="row">
+                     <div class="col-md-3">
+                        <div class="form-group">
+                           <div class="bordexr-checkbox-section">
+                                 <div class="border-checkbox-group border-checkbox-group-primary">
+                                    <input class="border-checkbox" type="checkbox" ng-checked="formDeliveryTrip.is_sent == 1"
+                                             id="is_sent" ng-model="form.is_sent" disabled>
+                                    <label class="border-checkbox-label m-0" for="is_sent">Gửi hàng</label>
+                                 </div>
+                           </div>
+                        </div>
+                     </div>
+               </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group custom-group">
+                            <label class="form-label required-label" style="left: 40px">Chọn chuyến
+                                xe</label>
+                            <div class="input-group margin-bottom-10">
+                                <span class="input-group-btn">
+                                    <button class="btn btn-info" type="button" ng-click="searchDeliveryTrip.open()"
+                                        ng-disabled="mode =='edit' ">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </span>
+                                <input type="text" class="form-control" placeholder="Chuyến xe..."
+                                    value="<% formDeliveryTrip.name %>" disabled>
+                            </div>
+                            <span class="invalid-feedback d-block" role="alert">
+                                <strong><% errors['contract_id'][0] %></strong>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group custom-group">
+                            <label>Người tạo chuyến</label>
+                            <input type="text" class="form-control"
+                                ng-value="formDeliveryTrip.employee_create.info.fullname" disabled>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group custom-group">
+                            <label>Diễn giải</label>
+                            <input type="text" class="form-control" ng-model="form.note" ng-disabled="mode == 'show'">
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6" style="font-weight: bold">
+                        Xe chạy thực tế
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Biển số xe</label>
+                            <span class="text-danger">(*)</span>
+                            <select class="select2 form-control" ng-model="formDeliveryTrip.vehicle_id" disabled>
+                                <option value="" ng-selected="!formDeliveryTrip.vehicle_id">Chọn xe yêu cầu
+                                </option>
+                                <option ng-repeat="e in formDeliveryTrip.vehicles" ng-value="e.id"
+                                    ng-selected="e.id == formDeliveryTrip.vehicle_id">
+                                    <% e.license_plate.name %>
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3" ng-if="formDeliveryTrip.vehicle">
+                        <div class="form-group">
+                            <label>Chọn lái xe</label>
+                            <span class="text-danger">(*)</span>
+                            <select class="select2-dynamic form-control" ng-model="formDeliveryTrip.driver_id"
+                                ng-if="formDeliveryTrip.vehicle.driver_type == 1" disabled>
+                                <option value="" ng-selected="!formDeliveryTrip.driver_id">Chọn lái xe
+                                </option>
+                                <option ng-repeat="e in formDeliveryTrip.drivers" ng-value="e.id"
+                                    ng-selected="e.id == formDeliveryTrip.driver_id">
+                                    <% e.name %>
+                                </option>
+                            </select>
+                            <select class="select2-dynamic form-control" ng-model="formDeliveryTrip.company_driver_id"
+                                ng-if="formDeliveryTrip.vehicle.driver_type == 2" disabled>
+                                <option value="" ng-selected="!formDeliveryTrip.company_driver_id">Chọn lái
+                                    xe</option>
+                                <option ng-repeat="e in formDeliveryTrip.drivers" ng-value="e.id"
+                                    ng-selected="e.id == formDeliveryTrip.company_driver_id">
+                                    <% e.name %>
+                                </option>
+                            </select>
+                            <span class="invalid-feedback d-block" role="alert">
+                                <strong><% errors['driver_id'][0] %></strong>
+                            </span>
+                            <span class="invalid-feedback d-block" role="alert">
+                                <strong><% errors['company_driver_id'][0] %></strong>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>SĐT lái xe</label>
+                            <input type="text" class="form-control" ng-value="formDeliveryTrip.driver.phone"
+                                disabled>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>NCC vận chuyển</label>
+                            <input type="text" class="form-control" ng-value="formDeliveryTrip.vehicle_supplier"
+                                disabled>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group" ng-if="formDeliveryTrip.is_sent == 1">
+                            <label>Cước thực tế</label>
+                            <input type="text" class="form-control" ng-value="formDeliveryTrip.total_cost_transition"
+                                disabled>
+                        </div>
+                    </div>
+                    <div class="col-md-3" ng-if="formDeliveryTrip.is_sent == 1">
+                        <div class="form-group">
+                            <label>Nội dung chuyển</label>
+                            <input type="text" class="form-control" ng-value="formDeliveryTrip.sent_note" disabled>
+                        </div>
+                    </div>
+                    <div class="col-md-3" ng-if="formDeliveryTrip.is_sent == 1">
+                        <div class="form-group">
+                            <label>Người gửi hàng</label>
+                            <span class="text-danger">(*)</span>
+                            <select class="form-control select2" name="employee_id" disabled>
+                                <option value="">Chọn người gửi hàng</option>
+                                <option ng-repeat="e in employees" ng-value="e.id"
+                                    ng-selected="e.id == formDeliveryTrip.sender_id">
+                                    <% e.name %>
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end pb-2" ng-if="formDeliveryTrip.is_sent == 1">
+                        <div class="form-group">
+                            <div class="border-checkbox-section">
+                                <div class="border-checkbox-group border-checkbox-group-primary">
+                                    <input class="border-checkbox" type="checkbox" id="delivery_tax_included"
+                                        ng-model="formDeliveryTrip.delivery_tax_included"
+                                        disabled>
+                                    <label class="border-checkbox-label m-0" for="delivery_tax_included">Lấy hóa đơn
+                                        VAT</label>
+                                </div>
+                            </div>
+                            <span class="invalid-feedback d-block" role="alert"
+                                ng-if="errors && errors['delivery_tax_included']">
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-header">
+                    <h4>Danh sách nhân viên yêu cầu</h4>
+                </div>
+                <div class="card-block">
+                    <table class="table table-bordered no-more-tables table-head-border table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 20px">STT</th>
+                                <th style="width: 300px">Nhân viên</th>
+                                <th>Cước</th>
+                                <th>Phiếu nhập/xuất kho</th>
+                                <th>Công ty chịu phí</th>
+                                <th>Nhân viên chịu phí</th>
+                                <th>Mã phí</th>
+                                <th>Mã vụ việc</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="e in form.activities">
+                                <td class="text-center"><% $index + 1 %></td>
+                                <td class="text-center">
+                                    <select id="" class="form-control select2" ng-model="e.employee_id"
+                                        ng-select2 ng-disabled="mode == 'show'">
+                                        <option value="">Chọn nhân viên</option>
+                                        <option ng-repeat="acc in employees track by $index" ng-value="acc.id"
+                                            ng-selected="e.employee_id == acc.id">
+                                            <% acc.name %>
+                                        </option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input class="form-control" ng-model="e.total_cost_transition"
+                                        ng-disabled="mode == 'show'">
+                                    <span class="invalid-feedback d-block" role="alert">
+                                        <strong><% errors['activities.' + $index + '.total_cost_transition'][0] %></strong>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="input-group mb-0">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-info" type="button"
+                                                ng-click="searchWarehouseExport(e.employee_id, e)"
+                                                ng-disabled="! e.employee_id || ! form.vehicle_payload_id">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </span>
+                                        <input type="text" class="form-control" placeholder="Chọn phiếu"
+                                            value="<% e.warehouse_export.code || e.warehouse_import.code %>" disabled>
+
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-default" type="button" ng-click="clearParent()"
+                                                ng-disabled="form.id">
+                                                <i class="fa fa-remove"></i>
+                                            </button>
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="v-align-middle text-center">
+                                    <div class="border-checkbox-section">
+                                        <div class="border-checkbox-group border-checkbox-group-primary">
+                                            <input class="border-checkbox" type="checkbox" id="items<% $index %>"
+                                                ng-model="e.is_company_sp" ng-disabled="e.is_bulky || mode == 'show'">
+                                            <label class="border-checkbox-label m-0" for="items<% $index %>"></label>
+                                        </div>
+                                        <span class="invalid-feedback d-block" role="alert">
+                                            <strong><% errors['activities.' + $index + '.is_company_sp'][0] %></strong>
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="v-align-middle text-center">
+                                    <div class="border-checkbox-section">
+                                        <div class="border-checkbox-group border-checkbox-group-primary">
+                                            <input class="border-checkbox" type="checkbox" id="itemsCom<% $index %>"
+                                                ng-change="e.changeBulky(e.is_bulky, $index)" ng-model="e.is_bulky"
+                                                ng-disabled="e.is_company_sp || mode =='show'">
+                                            <label class="border-checkbox-label m-0"
+                                                for="itemsCom<% $index %>"></label>
+                                        </div>
+                                        <span class="invalid-feedback d-block" role="alert">
+                                            <strong><% errors['activities.' + $index + '.is_bulky'][0] %></strong>
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td class="v-align-middle text-center">
+                                    <select class="form-control select2-dynamic"
+                                        ng-class="{'is-invalid': errors && errors.cost_debt_id}"
+                                        ng-model="e.cost_debt_id" ng-disabled=" mode == 'show' "
+                                        ng-disabled="mode == 'show'">
+                                        <option value="">Chọn mã phí</option>
+                                        <option ng-repeat="acc in cost_debts track by $index" ng-value="acc.id"
+                                            ng-selected="acc.id == e.cost_debt_id">
+                                            <% acc.name %>
+                                        </option>
+                                    </select>
+                                    <span class="invalid-feedback d-block" role="alert">
+                                        <strong><% errors['activities.' + $index + '.cost_debt_id'][0] %></strong>
+                                    </span>
+                                </td>
+
+                                <td class="v-align-middle text-center">
+                                    <select class="form-control select2-dynamic select-work-<% $index %>"
+                                        ng-class="{'is-invalid': errors && errors.work_id}" ng-model="e.work_id"
+                                        ng-disabled=" mode == 'show' ">
+                                        <option value="">Chọn mã vụ việc</option>
+                                        <option ng-repeat="acc in works track by $index" ng-value="acc.id"
+                                            ng-selected="acc.id == e.work_id">
+                                            <% acc.codename %>
+                                        </option>
+                                    </select>
+                                    <span class="invalid-feedback d-block" role="alert">
+                                        <strong><% errors['activities.' + $index + '.work_id'][0] %></strong>
+                                    </span>
+                                </td>
+
+                                <td class="text-center v-align-middle">
+                                    <button class="btn btn-link text-danger" ng-click="form.removeActivity($index)">
+                                        <i class="fa fa-minus"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <button class="btn btn-link" ng-click="form.addActivity()" ng-if="mode != 'show'"><small>Thêm phiếu
+                                            nhập/xuất</small></button>
+                                </td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <span class="invalid-feedback d-block" role="alert">
+                        <strong><% errors['activities'][0] %></strong>
+                    </span>
+                </div>
+            </div>
+            <div class="tab-pane p-0" id="hach_toan">
+               <table class="table table-bordered table-striped">
+                  <thead>
+                        <tr>
+                           <th class="v-align-middle">Tên tài khoản</th>
+                           <th class="v-align-middle">Số tài khoản</th>
+                           <th class="v-align-middle">Nợ</th>
+                           <th class="v-align-middle">Có</th>
+                           <th class="v-align-middle">Mã đối tượng</th>
+                           <th class="v-align-middle">Tên đối tượng</th>
+                           <th class="v-align-middle">Phòng ban</th>
+                           <th class="v-align-middle">Mã phí</th>
+                           <th class="v-align-middle">Mã vụ việc</th>
+                           <th class="v-align-middle">Tên vụ việc</th>
+                        </tr>
+                  </thead>
+                  <tbody>
+                        <tr ng-repeat="a in form.accounting track by $index">
+                           <td class="text-left"><% a.account.name %></td>
+                           <td class="text-left"><% a.account.identify_number %></td>
+                           <td class="text-right v-align-middle">
+                              <% a.type == 1 ?  (a.money_value_exchange | number:0.0-0) : '' %></td>
+                           <td class="text-right v-align-middle">
+                              <% a.type == 2 ? (a.money_value_exchange  | number:0.0-0)  : '' %></td>
+
+                           <td class="text-left v-align-middle">
+                              <span
+                                    ng-if="a.customer_id && a.customer.code"><% a.customer.code %></span>
+                              <span ng-if="a.employee_id"><% a.employee.info.code %></span>
+                              <span ng-if="a.product_id"><% a.product.code %></span>
+                              <span
+                                    ng-if="a.customer_id && !a.customer.code"><% a.supplier.code %></span>
+                              <span ng-if="a.obj_department_id"><% a.obj_department.code %></span>
+                           </td>
+                           <td class="text-left v-align-middle">
+                              <span
+                                    ng-if="a.customer_id && a.customer.fullname"><% a.customer.fullname %></span>
+                              <span ng-if="a.employee_id"><% a.employee.info.fullname %></span>
+                              <span ng-if="a.product_id"><% a.product.name %></span>
+                              <span
+                                    ng-if="a.customer_id && !a.customer.fullname"><% a.supplier.fullname %></span>
+                              <span ng-if="a.obj_department_id"><% a.obj_department.name %></span>
+                              <span ng-if="a.obj_part_id"><% a.obj_part.name %></span>
+                           </td>
+
+                           <td class="text-left v-align-middle">
+                              <span ng-if="a.obj_department_id"><% a.obj_department.code %></span>
+                           </td>
+
+                           <td class="text-left v-align-middle">
+                              <span ng-if="a.cost_debt_id"><% a.cost_debt.code %></span>
+                           </td>
+
+                           <td class="text-left v-align-middle">
+                              <span ng-if="a.work_id"><% a.work.code %></span>
+                           </td>
+                           <td class="text-left v-align-middle">
+                              <span ng-if="a.work_id"><% a.work.name %></span>
+                           </td>
+                        </tr>
+                  </tbody>
+               </table>
+
+            </div>
+        </div>
+    </div>
+</div>

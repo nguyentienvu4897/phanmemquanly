@@ -1,0 +1,57 @@
+<html>
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="{{ public_path('css/pdf.css') }}" rel="stylesheet" type="text/css" />
+    </head>
+    <body>
+        <table style="width:100%">
+            <tr>
+                <td colspan="7" style="font-size: 15px; font-weight: bold; vertical-align: center; text-align: center">Phụ lục hợp đồng</td>
+            </tr>
+            <tr>
+                <td colspan="7" style="vertical-align: center; text-align: center">
+                    <i>(Kèm theo và là một phần không thể tách rời của HĐKT số {{$data['SO_HOP_DONG']}} ký ngày ... tháng ... năm ...)</i>
+                </td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid black"><b>STT</b></td>
+                <td style="border: 1px solid black"><b>Tên sản phẩm và Thông số kỹ thuật</b></td>
+                <td style="border: 1px solid black"><b>Model</b></td>
+                <td style="border: 1px solid black"><b>SL</b></td>
+                <td style="border: 1px solid black"><b>Giá bán (VNĐ)</b></td>
+                <td style="border: 1px solid black"><b>Giá khuyến mãi (VNĐ)</b></td>
+                <td style="border: 1px solid black"><b>Hình ảnh</b></td>
+            </tr>
+            @foreach($data['HANG_HOA'] as $index => $product)
+            <tr>
+                <td style="vertical-align: center; border: 1px solid black; width: 93px; text-align: center">{{$index + 1}}</td>
+                <td style="vertical-align: center; border: 1px solid black; width: 220px">
+                    {{$product->product_name}}<br>
+                    Thương hiệu: {{$product->brand->name}}<br>
+                    Xuất xứ: {{$product->origin->name}}<br>
+                    Thông số kỹ thuật:
+                    {!! excelSafe($product->attribute_extra_content) !!}
+                    <br>Đặc điểm:
+                    {!! excelSafe($product->extend_attributes) !!}
+                </td>
+                <td style="vertical-align: center; border: 1px solid black; width: 220px">{{$product->model_name}}</td>
+                <td style="vertical-align: center; border: 1px solid black; width: 220px">{{formatCurrency($product->quantity)}} {{$product->unit->name}}</td>
+                <td style="vertical-align: center; border: 1px solid black; width: 220px">{{formatCurrency($product->total_amount)}}</td>
+                <td style="vertical-align: center; border: 1px solid black; width: 220px">0</td>
+                <td style="vertical-align: center; border: 1px solid black; width: 220px">
+                    {!!$product->avatar ? '<img width="50" height="50" src="'.safeImage($product->avatar).'">' : ''!!}
+                </td>
+            </tr>
+            @endforeach
+            <tr>
+                <td colspan="7">*Ghi chú</td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center"><b>ĐẠI DIỆN BÊN MUA</b></td>
+                <td colspan="2"></td>
+                <td colspan="3" style="text-align: center"><b>ĐẠI DIỆN BÊN BÁN</b></td>
+            </tr>
+        </table>
+    </body>
+</html>

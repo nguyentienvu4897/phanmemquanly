@@ -1,0 +1,122 @@
+<table class="table table-bordered no-more-tables table-head-border" ng-repeat="ds in {{ $form }}.departments_support">
+    <tbody>
+    <tr class="font-weight-bold">
+        <td colspan="4">Phòng hỗ trợ: <% ds.objectable_name || ds.department_name %></td>
+    </tr>
+    <tr class="font-weight-bold">
+        <td class="text-center w-10"><% $index * 4 + 37 %></td>
+        <td>Doanh số tính Thưởng năng suất được ghi nhận</td>
+        <td class="text-right w-80"><% ds.commission_sale_percent | my_number %>%</td>
+        <td class="text-right w-125"><% ds.commission_sale | number:0 %></td>
+    </tr>
+    <tr ng-repeat="e in ds.employees">
+        <td class="text-center w-10"><% $parent.$index * 4 + 37 %>,<% $index+1 %></td>
+        <td><% e.employee_name %></td>
+        <td class="text-right"><% e.contribution_rate | my_number %>%</td>
+        <td class="text-right"><% (e.contribution_rate * ds.commission_sale / 100) | number:0 %></td>
+    </tr>
+    <tr class="font-weight-bold">
+        <td class="text-center w-10"><% $index * 4 + 38 %></td>
+        <td>Thưởng năng suất (Theo quy chế CT) = 19 *%</td>
+        <td class="text-right"><% (ds.commission_get_percent) | my_number %>%</td>
+        <td class="text-right"><% ds.commission_get | number:0 %></td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 38 %>,1</td>
+        <td>Theo tháng</td>
+        <td class="text-right"><% ds.month_percent | my_number %>%</td>
+        <td class="text-right"><% ds.month_amount | number:0 %></td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 38 %>,2</td>
+        <td>Sau quyết toán</td>
+        <td class="text-right"><% ds.after_commission_percent | my_number %>%</td>
+        <td class="text-right"><% ds.after_settlement_amount | number:0 %></td>
+    </tr>
+
+    <tr class="font-weight-bold">
+        <td class="text-center w-10"><% $index * 4 + 39 %></td>
+        <td>Phân chia Thưởng năng suất</td>
+        <td class="text-right"></td>
+        <td class="text-right"><% ds.commission_get | number:0 %></td>
+    </tr>
+    <tr class="font-weight-bold">
+        <td class="text-center w-10"><% $index * 4 + 39 %>.1</td>
+        <td>Theo tháng</td>
+        <td class="text-right"><% ds.month_percent | my_number %>%</td>
+        <td class="text-right"><% ds.month_amount | number:0 %></td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 39 %>.1.1</td>
+        <td>- Nhân viên</td>
+        <td class="text-right">
+            <% ds.employee_percent  | my_number %>%
+        </td>
+        <td class="text-right">
+            <% (ds.employee_percent * ds.month_amount / 100) | number:0 %>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 39 %>.1.2</td>
+        <td>- Trưởng bộ phận</td>
+        <td class="text-right">
+            <% ds.part_percent  | my_number %>%
+        </td>
+        <td class="text-right">
+            <% (ds.part_percent * ds.month_amount / 100) | number:0 %>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 39 %>.1.3</td>
+        <td>- Trưởng phòng</td>
+        <td class="text-right">
+            <% ds.department_percent  | my_number %>%
+        </td>
+        <td class="text-right">
+            <% (ds.department_percent * ds.month_amount / 100) | number:0 %>
+        </td>
+    </tr>
+    <tr class="font-weight-bold">
+        <td class="text-center w-10"><% $index * 4 + 39 %>.2</td>
+        <td>Sau quyết toán</td>
+        <td class="text-right"><% ds.after_commission_percent | my_number %>%</td>
+        <td class="text-right"><% ds.after_settlement_amount | number:0 %></td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 39 %>.2.1</td>
+        <td>- Nhân viên</td>
+        <td class="text-right">
+            <% ds.employee_percent  | my_number %>%
+        </td>
+        <td class="text-right">
+            <% (ds.employee_percent * ds.after_settlement_amount / 100) | number:0 %>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 39 %>.2.2</td>
+        <td>- Trưởng bộ phận</td>
+        <td class="text-right">
+            <% ds.part_percent  | my_number %>%
+        </td>
+        <td class="text-right">
+            <% (ds.part_percent * ds.after_settlement_amount / 100) | number:0 %>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 39 %>.2.3</td>
+        <td>- Trưởng phòng</td>
+        <td class="text-right">
+            <% ds.department_percent  | my_number %>%
+        </td>
+        <td class="text-right">
+            <% (ds.department_percent * ds.after_settlement_amount / 100) | number:0 %>
+        </td>
+    </tr>
+    <tr>
+        <td class="text-center w-10"><% $index * 4 + 40 %></td>
+        <td>Qũy quản lý rủi ro phòng  (= <% $index * 4 + 37 %> * %)</td>
+        <td class="text-right"><% ds.risk_fund_percent  | my_number %>%</td>
+        <td class="text-right"><% ds.risk_fund_amount | number:0 %></td>
+    </tr>
+    </tbody>
+</table>

@@ -1,0 +1,314 @@
+@extends('layouts.app')
+
+@section('css')
+<link rel="stylesheet" type="text/css" href="{{ asset('lib/sweetalert/css/sweetalert.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('lib/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('pages/data-table/css/buttons.dataTables.min.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('css/print-preview.css') }}">
+@endsection
+@section('title')
+Chi tiết phụ lục
+@endsection
+
+@section('content')
+<div ng-controller="ContractShow">
+	<div class="row">
+		<div class="col-md-9">
+			<div class="card">
+				<div class="card-header d-flex">
+					<h4>Thông tin chung</h4>
+					<div class="ml-auto">
+                        <% form.creator %> - <% form.created_time %>
+					</div>
+				</div>
+				<div class="card-block">
+					<div class="row" ng-cloak>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">Hợp đồng</label>
+								<input type="text" class="form-control" placeholder="Hợp đồng..."
+									ng-model="form.contract.code" disabled>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">Số phụ lục</label>
+								<input class="form-control" ng-model="form.code" type="text" disabled>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">Khách hàng</label>
+								<input class="form-control" value="<% form.contract.customer_name %>" type="text" disabled>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">CMND/MST</label>
+								<input class="form-control" ng-model="form.contract.identity_card_number" type="text" disabled>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">Ngày cấp</label>
+								<input class="form-control" type="text" disabled
+										value="<% form.contract.identity_card_date ? (form.contract.identity_card_date | toDate | date:'dd/MM/yyyy') : '' %>">
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">Nơi cấp</label>
+								<select class="form-control" ng-model="form.contract.identity_card_place" disabled>
+									<option value="" ng-selected="!form.contract.identity_card_place">Chọn Tỉnh/TP</option>
+									<option ng-repeat="province in form.provinces" ng-value="province.id"
+											ng-selected="form.contract.identity_card_place == province.id">
+										<% province.name %>
+									</option>
+								</select>
+							</div>
+						</div>
+					</div>
+					<div class="row" ng-if="form.contract.customer_type == 2">
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">Người đại diện</label>
+								<input class="form-control" type="text" ng-value="form.contract.deputy_name" disabled>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">Chức vụ</label>
+								<input class="form-control" type="text" ng-value="form.contract.deputy_role" disabled>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="form-group">
+								<label class="form-label">Diễn giải </label>
+								<input class="form-control" ng-model="form.contract.note" type="text" disabled>
+							</div>
+						</div>
+					</div>
+					<hr>
+					@include('partials.upload_files.v2.show', ['title' => 'File đính kèm', 'object_name' => 'form', 'field_name' => 'attachments'])
+				</div>
+			</div>
+			<div class="card">
+				<div class="card-header">
+					<h4>Chi tiết</h4>
+				</div>
+				<div class="card-block">
+					<div class="row">
+						<div class="col-md-12 p-b-15">
+							<div class="form-group">
+								<textarea rows="3" ng-model="form.template" ck-editor-print disabled></textarea>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			@if ($object->canApprove())
+			<div class="card">
+				<div class="card-header">
+					<h4>Ghi chú duyệt</h4>
+				</div>
+				<div class="card-block">
+					<div class="form-group">
+						<textarea class="text-editor form-control" rows="3" ng-model="form.comment">
+						</textarea>
+						<span class="invalid-feedback d-block" role="alert">
+							<strong><% errors['comment'][0] %></strong>
+						</span>
+					</div>
+				</div>
+			</div>
+			@else
+			<div class="card" ng-if="form.comment">
+				<div class="card-header">
+					<h4>Ghi chú duyệt</h4>
+				</div>
+				<div class="card-block">
+					<div class="form-group">
+						<textarea class="text-editor form-control" rows="3" ng-model="form.comment" disabled>
+						</textarea>
+					</div>
+				</div>
+			</div>
+			@endIf
+		</div>
+		<div class="col-md-3">
+			<div class="card">
+				<div class="card-header">
+					<h4>Tài khoản ngân hàng</h4>
+				</div>
+				<div class="card-block">
+					<div class="row" ng-cloak>
+						<div class="col-md-12">
+							<div class="form-group">
+								<label class="form-label">Số tài khoản</label>
+								<input class="form-control" ng-model="form.contract.account_number" type="text" disabled>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Tên tài khoản</label>
+								<input class="form-control uppercase" ng-model="form.contract.account_name" type="text" disabled>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Ngân hàng</label>
+								<input class="form-control" ng-model="form.contract.bank_name" type="text" disabled>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Tỉnh/TP</label>
+								<select class="form-control" ng-model="form.contract.bank_province_id" disabled>
+									<option value="" ng-selected="!form.contract.bank_province_id">Chọn Tỉnh/TP</option>
+									<option ng-repeat="province in form.provinces track by $index"
+											ng-selected="form.contract.bank_province_id == province.id"
+											ng-value="province.id"><% province.name %>
+									</option>
+								</select>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Chi nhánh</label>
+								<input class="form-control" ng-model="form.contract.bank_branch" type="text" disabled>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card">
+				<div class="card-header">
+					<h4>Liên hệ</h4>
+				</div>
+				<div class="card-block">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="form-group">
+								<label class="form-label">Tên liên hệ</label>
+								<input class="form-control" ng-model="form.contract.customer_contact_name" type="text" disabled>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Địa chỉ liên hệ</label>
+								<input class="form-control" ng-model="form.contract.contact_address" type="text" disabled>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Điện thoại </label>
+								<input class="form-control" ng-model="form.contract.customer_contact_phone" type="text" disabled>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card">
+				<div class="card-header">
+					<h4>Tài khoản công ty</h4>
+				</div>
+				<div class="card-block">
+					<div class="row" ng-cloak>
+						<div class="col-md-12">
+							<div class="form-group">
+								<label class="form-label">Số tài khoản</label>
+								<input class="form-control" ng-value="form.contract.company_account_number" type="text" disabled>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Tên tài khoản</label>
+								<input class="form-control uppercase" ng-value="form.contract.company_account_name" type="text" disabled>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Ngân hàng</label>
+								<input class="form-control" ng-value="form.contract.company_bank_name" type="text" disabled>
+							</div>
+							<div class="form-group">
+								<label class="form-label">Chi nhánh</label>
+								<input class="form-control" ng-value="form.contract.company_bank_branch" type="text" disabled>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<hr>
+
+	<div class="text-right">
+		<a href="{{ route('ContractTermAnnex.print', $object->id) }}" target="_blank" class="btn btn-info btn-cons">
+			<i class="fa fa-print"></i>
+			In
+		</a>
+		@if ($object->canApprove())
+		<button type="button" class="btn btn-success btn-cons" ng-click="submit(1)"
+			ng-disabled="loading.submit">
+			<i ng-if="!loading.submit" class="fa fa-check"></i>
+			<i ng-if="loading.submit" class="fa fa-spin fa-spinner"></i>
+			Duyệt
+		</button>
+		<button type="button" class="btn btn-danger btn-cons" ng-click="submit(3)"
+			ng-disabled="loading.submit">
+			<i ng-if="!loading.submit" class="fa fa-times"></i>
+			<i ng-if="loading.submit" class="fa fa-spin fa-spinner"></i>
+			Không duyệt
+		</button>
+		<a href="{{ route('ContractTermAnnex.index') }}?type=approve" class="btn btn-danger btn-cons">
+			<i class="fa fa-remove"></i> Quay lại
+		</a>
+		@else
+		<a href="{{ route('ContractTermAnnex.index') }}" class="btn btn-danger btn-cons">
+			<i class="fa fa-remove"></i> Quay lại
+		</a>
+		@endIf
+	</div>
+</div>
+@endsection
+
+@section('script')
+<script src="{{ asset('pages/advance-elements/moment-with-locales.min.js') }}"></script>
+<script src="{{ asset('lib/sweetalert/js/sweetalert.min.js') }}"></script>
+<script src="{{ asset('lib/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('lib/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+<script src="{{ asset('pages/ckeditor/ckeditor.js') }}"></script>
+@include('partials.classes.sale.ContractTermAnnex')
+<script>
+    app.controller('ContractShow', function ($scope, $http, $sce, $rootScope) {
+        $scope.form = new ContractTermAnnex(@json($object), {mode: 'show'});
+		$scope.loading = {};
+
+        $scope.submit = function(status) {
+            $scope.loading.submit = true;
+            $scope.errors = {};
+
+            let dataSubmit = {
+                comment: $scope.form.comment,
+                status: status
+            };
+
+            let url = "{{ route('ContractTermAnnex.approve', $object->id) }}";
+            $.ajax({
+                type: 'POST',
+                url: url,
+                data: dataSubmit,
+                success: function(response) {
+                    if (response.success) {
+                        window.location.href = "{{ route('ContractTermAnnex.index') }}?type=approve";
+                        toastr.success(response.message);
+                    } else {
+                        $scope.errors = response.errors;
+                        toastr.warning(response.message);
+                        $scope.loading.submit = false;
+
+                    }
+                },
+                error: function(err) {
+                    toastr.error('Đã có lỗi xảy ra!');
+                    $scope.loading.submit = false;
+
+                },
+                complete: function() {
+                    $scope.$apply();
+                }
+            });
+        }
+    });
+</script>
+@endsection

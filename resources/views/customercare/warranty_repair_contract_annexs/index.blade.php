@@ -1,0 +1,175 @@
+@extends('layouts.app')
+
+@section('css')
+    <link rel="stylesheet" type="text/css" href="{{ asset('css/yield-css/daterangepicker.css') }}" />
+    <link rel="stylesheet" type="text/css" href="{{ asset('lib/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('pages/data-table/css/buttons.dataTables.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('lib/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css') }}">
+
+@endsection
+
+@section('title')
+    Danh sách phụ lục giảm hợp đồng SC - BH
+@endsection
+
+@section('content')
+    <div class="row" >
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-block">
+                    <table id="table-list">
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+@endsection
+
+@section('script')
+    <script type="text/javascript" src="{{ asset('js/yield-js/daterangepicker.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
+    <script>
+
+        new DATATABLE('table-list', {
+            ajax: {
+                url: '{!! route('WarrantyRepairContractAnnex.searchData') !!}',
+                data: function (d, context) {
+                    DATATABLE.mergeSearch(d, context);
+                    d.type = '{{ $type }}';
+                }
+            },
+            columns: [
+                {data: 'DT_RowIndex', orderable: false, title: 'STT'},
+                {data: 'link', title: 'Mã phiếu'},
+                {data: 'total_after_vat', orderable: false, title: 'Tổng thanh toán'},
+                {data: 'customer', orderable: false, title: 'Khách hàng'},
+                {data: 'contact_user', orderable: false, title: 'Người liên hệ - SĐT'},
+                {data: 'created_by', title: 'Người lập'},
+                {data: 'created_at', title: 'Ngày lập'},
+                {data: 'approver', title: 'Người duyệt'},
+                {data: 'approved_time', title: 'Ngày duyệt'},
+                {data: 'status', title: 'Trạng thái'},
+                {data: 'action', orderable: false, title: 'Hành động'},
+            ],
+            search_columns: [
+                {data: 'code', search_type: "text", placeholder: "Số phụ lục"},
+                {data: 'parent_contract', search_type: "text", placeholder: "Số hợp đồng gốc"},
+                {
+                    data: 'approver_id', search_type: "select", placeholder: "Người duyệt hợp đồng",
+                    column_data: EMPLOYEES
+                },
+                {
+                    data: 'status', search_type: "select", placeholder: "Trạng thái",
+                    column_data: @json(\App\Model\Customers\WrServiceContract::STATUSES)
+                },
+                {
+                    data: 'customer_id', search_type: "select-ajax", placeholder: "Khách hàng",
+                    url: '{{ route("customers.searchCustomerByKeywords") }}'
+                },
+                {
+                    data: 'product_name', search_type: "text", placeholder: "Tên hoặc mã hàng hóa",
+                },
+                {
+                    data: 'product_model', search_type: "select-ajax", placeholder: "Model hàng hóa",
+                    url: '{{ route("model.search") }}'
+                },
+                {
+                    data: 'product_serial', search_type: "text", placeholder: "Serial hàng hóa",
+                },
+                {
+                    data: 'service_contract_cost', search_type: "text", placeholder: "Dịch vụ",
+                },
+            ],
+            search_by_info: true,
+            search_by_time: true,
+            is_big_boss: @json(Auth::user()->can('Xem PL giảm hợp đồng dịch vụ SC - BH theo tổng công ty')),
+            is_boss: @json(Auth::user()->can('Xem PL giảm hợp đồng dịch vụ SC - BH theo công ty')),
+            is_manager: @json(Auth::user()->can('Xem PL giảm hợp đồng dịch vụ SC - BH theo phòng ban')),
+            // create_link: '{{ route('warrantyRepairRequest.create') }}'
+            export_link: '{{ route('WarrantyRepairContractAnnex.exportList') }}'
+        })
+
+        $(document).on('click', '.export-button', function(event) {
+            event.preventDefault();
+            let data = {};
+            data.type = '{{ $type }}';
+            mergeSearchV2(data);
+            window.open($(this).attr('href') + "?" + $.param(data), '_blank').focus();
+        })
+
+        $(document).on('click', 'a.deny', function($event, confirm) {
+            var self = this;
+            $event.preventDefault();
+            $('#required_note').val('');
+            swal({
+                title: "Xác nhận!",
+                text: `Bạn chắc muốn từ chối tiếp nhận xử lý cho hợp đồng này <br>
+            <div class="form-group text-left">
+                <br />
+                <label class="form-label">Lý do từ chối</label>
+                <span class="text-danger">(*)</span>
+                <textarea rows="3" class="form-control" id="text"></textarea>
+                <span class="invalid-feedback d-none" role="alert" id="required_note">
+                    <strong>Bạn phải nhập lý do từ chối tiếp nhận xử lý</strong>
+                </span>
+            </div>`,
+                html: true,
+                type: "warning",
+                showCancelButton: true,
+                closeOnConfirm: false,
+                // showLoaderOnConfirm: true,
+                confirmButtonClass: "btn-danger",
+                confirmButtonText: "Xác nhận",
+                cancelButtonText: "Hủy",
+            }, function(isConfirm) {
+                let val = document.getElementById('text').value;
+                if (isConfirm === false) return false;
+                if (val === "") {
+                    $('#required_note').removeClass('d-none').addClass('d-block')
+                    return false
+                } else {
+                    $('#required_note').removeClass('d-block').addClass('d-none')
+                    let url = $(self).attr("href");
+                    let data = {
+                        note: val,
+                    }
+                    data = jsonToFormData(data);
+                    $.ajax({
+                        type: 'POST',
+                        url: url,
+                        headers: {
+                            'X-CSRF-TOKEN': CSRF_TOKEN
+                        },
+                        processData: false,
+                        contentType: false,
+                        data: data,
+                        success: function(response) {
+                            if (response.success) {
+                                toastr.success(response.message);
+                            } else {
+                                $scope.errors = response.errors;
+                                toastr.warning(response.message);
+                                $scope.loading.submit = false;
+                            }
+                        },
+                        error: function() {
+                            toastr.error('Đã có lỗi xảy ra');
+                        },
+                        complete: function() {
+                            setTimeout(function() {
+                                window.location.reload()
+                            }, 1000);
+                        }
+                    });
+                }
+            });
+        });
+
+    </script>
+    @include('partials.confirm')
+@endsection

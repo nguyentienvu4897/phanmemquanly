@@ -1,0 +1,111 @@
+@php
+    $form = $object_name ?? 'form';
+    $data = $data ?? 'details';
+    $mode = $mode ?? 'create';
+    $type = $type ?? 'bill_payment';
+@endphp
+<style>
+    .opacity-row {
+        color: #e9e9e9 !important;
+    }
+    .opacity-row a{
+        color: #e9e9e9 !important;
+    }
+
+    .opacity-row input{
+        color: #e9e9e9 !important;
+    }
+
+    .bg-valid {
+        background-color: #e8d1d1;
+    }
+
+
+</style>
+<div class="row">
+    <div class="col-md-12 p-b-15">
+        <div class="form-group">
+            <div class="table-responsive basic-table">
+                <table class="table table-bordered no-more-tables table-head-border">
+                    <thead>
+                    <tr>
+                        @if($mode == 'create')
+                        <th rowspan="2">
+                            <div class="border-checkbox-section" title="Cần thanh toán">
+                                <div class="border-checkbox-group border-checkbox-group-primary">
+                                    <input class="border-checkbox" type="checkbox" id="checkAll" ng-model="form.check_all">
+                                    <label class="border-checkbox-label m-0" for="checkAll"></label>
+                                </div>
+                            </div>
+                        </th>
+                        @endif
+                        <th rowspan="2">STT</th>
+                        <th rowspan="2">Số tài khoản nợ</th>
+                        <th rowspan="2">Tên tài khoản</th>
+                        <th rowspan="2">Nhân viên</th>
+                        <th rowspan="2">Số dư</th>
+                        <th rowspan="2">Số tiền chi <span class="text-danger">(*)</span></th>
+                        @if ($type == 'bill_payment_authorization')
+                        <th rowspan="2">Tài khoản</th>
+                        <th rowspan="2">Tên ngân hàng</th>
+                        <th rowspan="2">Chi nhánh</th>
+                        @endif
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr ng-class="detail.class_validate" ng-repeat="detail in form.{{ $data }} track by $index">
+                        @if($mode == 'create')
+                        <td class="text-center">
+                            <div class="border-checkbox-section">
+                                <div class="border-checkbox-group border-checkbox-group-primary">
+                                    <input class="border-checkbox" type="checkbox" id="detail<% $index %>" ng-model="detail.need_payment">
+                                    <label class="border-checkbox-label m-0" for="detail<% $index %>"></label>
+                                </div>
+                            </div>
+                        </td>
+                        @endif
+                        <td class="text-left v-align-middle"><% $index + 1 %></td>
+                        <td class="v-align-middle">
+                            <select class="form-control" ng-model="detail.account_dept" disabled>
+                                <option value="">Chọn tài khoản nợ</option>
+                                <option ng-repeat="t in accounts track by $index" ng-value="t.id" ng-selected="t.id == detail.account_dept">
+                                    <% t.identify_number %>
+                                </option>
+                            </select>
+                            <span class="invalid-feedback d-block" role="alert">
+                                <strong><% errors['details.' + $index + '.account_dept'][0] %></strong>
+                            </span>
+                        </td>
+                        <td class="v-align-middle"><% detail.account_name %></td>
+                        <td class="v-align-middle"><% detail.employee_code %> - <% detail.employee_name %></td>
+                        <td class="text-right v-align-middle">
+                            <% detail.payment_money_request %>
+                        </td>
+                        <td class="text-right v-align-middle">
+                            @if ($mode == 'create')
+                            <input style="min-width: 100px" type="text" class="form-control text-right" ng-model="detail.payment_money_approve" ng-disabled="!detail.need_payment" />
+                            <span class="invalid-feedback d-block" role="alert">
+                                <strong><% errors['details.' + $index + '.payment_money_approve'][0] %></strong>
+                            </span>
+                            @else
+                                <% detail.payment_money_approve %>
+                            @endif
+                        </td>
+                        @if($type == 'bill_payment_authorization')
+                        <td class="text-left v-align-middle"><% detail.account_number %></td>
+                        <td class="text-left v-align-middle"><% detail.bank_name %></td>
+                        <td class="text-left v-align-middle"><% detail.bank_branch %></td>
+                        @endif
+                    </tr>
+                    <tr ng-if="form.{{ $data }}.length == 0">
+                        <td>Không có dữ liệu</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <span class="invalid-feedback d-block" role="alert">
+                <strong><% errors.{{ $data }}[0] %></strong>
+            </span>
+        </div>
+    </div>
+</div>

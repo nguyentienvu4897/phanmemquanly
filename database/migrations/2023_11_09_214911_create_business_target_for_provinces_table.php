@@ -1,0 +1,42 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateBusinessTargetForProvincesTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('business_target_for_provinces', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->bigInteger('business_target_for_department_id')->nullable();
+            $table->bigInteger('province_id')->nullable();
+            $table->string('province_name')->nullable();
+            $table->decimal('corporate_product_customer_number', 16, 2)->nullable();
+            $table->decimal('corporate_product_quantity_value', 16, 2)->nullable();
+            $table->decimal('corporate_service_customer_number', 16, 2)->nullable();
+            $table->decimal('corporate_service_quantity_value', 16, 2)->nullable();
+            $table->decimal('external_product_customer_number', 16, 2)->nullable();
+            $table->decimal('external_product_quantity_value', 16, 2)->nullable();
+            $table->decimal('external_service_customer_number', 16, 2)->nullable();
+            $table->decimal('external_service_quantity_value', 16, 2)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('business_target_for_provinces');
+    }
+}

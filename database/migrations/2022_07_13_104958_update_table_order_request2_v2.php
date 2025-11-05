@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class UpdateTableOrderRequest2V2 extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::table('order_request2', function (Blueprint $table) {
+            $table->bigInteger('root_order_request_id')->nullable()->comment('id phieu dat hang goc');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('order_request2', function (Blueprint $table) {
+            $table->dropColumn('root_order_request_id');
+        });
+    }
+}

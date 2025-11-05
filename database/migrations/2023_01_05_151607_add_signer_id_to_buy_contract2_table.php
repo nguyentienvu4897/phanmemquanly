@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class AddSignerIdToBuyContract2Table extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::table('buy_contract2', function (Blueprint $table) {
+            $table->integer('signer_id')->nullable();
+            $table->integer('signer_role_id')->nullable();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('buy_contract2', function (Blueprint $table) {
+            $table->dropColumn('signer_id');
+            $table->dropColumn('signer_role_id');
+        });
+    }
+}

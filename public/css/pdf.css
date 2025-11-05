@@ -1,0 +1,177 @@
+body {
+    font-family: Times New Roman;
+    font-size: 16px;
+}
+.pdf {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.pdf td, .pdf th {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+.pdf tr:nth-child(even){background-color: #f2f2f2;}
+
+.pdf tr:hover {background-color: #ddd;}
+
+.pdf th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    background-color: #4CAF50;
+    color: white;
+    text-align: center;
+}
+
+.text-center {
+    text-align: center;
+}
+
+td, th {
+    border: 1px solid black;
+    padding: 5px 8px!important;
+}
+
+
+
+table {
+    border-collapse: collapse;
+}
+
+.no-border td {
+    border: none!important;
+}
+
+@media print
+{
+    .d-print-none {
+        display: none !important;
+    }
+    .block {
+        page-break-inside: avoid;
+    }
+    table tr {
+        page-break-inside: avoid;
+    }
+}
+
+/* // barcode */
+.barcode {
+    text-align: center;
+}
+
+.mb-2 {
+    margin-bottom: 0.5rem !important;
+}
+
+.border {
+    border: 1px solid #e9ecef!important;
+}
+
+.p-2 {
+    padding: 0.5rem!important;
+}
+
+.d-flex {
+    display: flex!important;
+}
+
+.promo-group-item-name {
+    width: 300px;
+}
+
+.ml-2 {
+    margin-left: 0.5rem!important;
+}
+
+.align-items-center {
+    align-items: center;
+}
+
+th {
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+td > p {
+    padding: 0;
+    margin: 0;
+}
+
+.td-width-50 {
+    min-width: 50px !important;
+    max-width: 50px !important;
+    white-space: normal !important;
+}
+
+.td-width-75 {
+    min-width: 75px !important;
+    max-width: 75px !important;
+    white-space: normal !important;
+}
+
+.td-width-100 {
+    min-width: 100px !important;
+    max-width: 100px !important;
+    white-space: normal !important;
+}
+
+.td-width-125 {
+    min-width: 125px !important;
+    max-width: 125px !important;
+    white-space: normal !important;
+}
+
+.td-width-150 {
+    min-width: 150px !important;
+    max-width: 150px !important;
+    white-space: normal !important;
+}
+
+.td-width-200 {
+    min-width: 200px !important;
+    max-width: 200px !important;
+    white-space: normal !important;
+}
+
+.td-width-250 {
+    min-width: 250px !important;
+    max-width: 250px !important;
+    white-space: normal !important;
+}
+
+.td-width-300 {
+    min-width: 300px !important;
+    max-width: 300px !important;
+    white-space: normal !important;
+}
+
+.td-width-350 {
+    min-width: 350px !important;
+    max-width: 350px !important;
+    white-space: normal !important;
+}
+
+.td-width-400 {
+    min-width: 400px !important;
+    max-width: 400px !important;
+    white-space: normal !important;
+}
+
+.td-width-450 {
+    min-width: 450px !important;
+    max-width: 450px !important;
+    white-space: normal !important;
+}
+
+.td-width-500 {
+    min-width: 400px !important;
+    max-width: 500px !important;
+    white-space: normal !important;
+}
+
+.space-normal {
+    white-space: normal !important;
+}

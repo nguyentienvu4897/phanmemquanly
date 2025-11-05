@@ -1,0 +1,118 @@
+@extends('layouts.app')
+
+@section('css')
+<link rel="stylesheet" type="text/css" href="{{ asset('pages/timeline/style.css') }}">
+<style>
+	.user-profile {
+		padding: 0!important;
+	}
+	.user-profile img {
+		border-radius: 100%;
+	}
+	.cd-container {
+		max-width: unset!important;
+	}
+</style>
+@endsection
+@section('title')
+    Lịch sử phiếu yêu cầu nhập hàng {{ $object->code }}
+@endsection
+
+@section('content')
+<div class="row" ng-controller="History" ng-cloak>
+	<div class="col-md-12">
+
+		<div class="card">
+			<div class="card-header">
+				<h5>Lịch sử thay đổi</h5>
+			</div>
+
+			<div class="card-block">
+                <div class="text-center">
+                    <h4 ng-if="!versions || !versions.length">Chưa có dữ liệu</h4>
+                </div>
+				<div class="main-timeline" ng-if="versions && versions.length > 0">
+					<div class="cd-timeline cd-container m-0 w-100">
+						<div class="cd-timeline-block" ng-repeat="item in versions track by $index" ng-if="item.histories.length">
+							<div class="cd-timeline-icon bg-primary">
+								<div class="user-profile">
+									<img ng-if="!item.user.info.image && !item.user.image" src="{{ asset('images/default-avatar.png') }}" width="45" height="45" alt="" title="<% item.user.fullname %>">
+									<img ng-if="!item.user.image && item.user.info.image" src="<% item.user.info.image %>" width="45" height="45" alt="" title="<% item.user.info.fullname %>">
+									<img ng-if="item.user.image" src="<% item.user.image %>" width="45" height="45" alt="" title="<% item.user.info.fullname %>">
+								</div>
+							</div>
+							<!-- cd-timeline-img -->
+							<div class="cd-timeline-content card_main">
+								<div class="card-block">
+									<table class="table table-bordered no-more-tables table-head-border" ng-if="item.histories.length > 0">
+										<thead>
+											<tr>
+												<th class="text-center v-align-middle">STT</th>
+												<th class="text-center v-align-middle">Thông tin</th>
+												<th class="text-center v-align-middle">Giá trị</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr ng-repeat="row in item.histories">
+												<td class="text-center"><% $index + 1 %></td>
+												<td class="text-center"><% getNameColumn[row.column_name] || row.column_name %></td>
+                                                <td>
+                                                    <div ng-if="isHtml(row.column_name)" ng-bind-html="trustAsHtml(row.new_value)"></div>
+                                                    <div ng-if="isNormal(row.column_name)"><% row.new_value %></div>
+													<div ng-if="isDate(row.column_name)"><% row.new_value | toDate | date: 'H:mm:s dd/MM/yyyy' %></div>
+                                                </td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+								<span class="cd-date"><% item.time | toDate | date: 'H:mm:s dd/MM/yyyy' %></span>
+								<span class="cd-details"></span>
+							</div>
+							<!-- cd-timeline-content -->
+						</div>
+						<!-- cd-timeline-block -->
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@endsection
+
+@section('script')
+<script>
+    app.controller('History', function ($scope, $timeout, $sce) {
+        $scope.versions = @json($versions);
+
+        $scope.getNameColumn = {
+            approved_time: "Thời gian duyệt",
+			note: "Ghi chú",
+			comment: "Ghi chú duyệt",
+			received_time: "Thời gian gửi",
+			handled_time: "Thời gian hoàn thành",
+			rejected_time: "Thời gian trả lại"
+        }
+
+        $scope.isHtml = function(key) {
+            return [].includes(key);
+        }
+
+        $scope.isSpecial = function(key) {
+            return [].includes(key);
+        }
+
+        $scope.isNormal = function(key) {
+            return !$scope.isHtml(key) && !$scope.isSpecial(key) && !$scope.isDate(key);
+        }
+
+		$scope.isDate = function(key) {
+            return ['approved_time', 'received_time', 'handled_time', 'rejected_time'].includes(key);
+        }
+
+        $scope.trustAsHtml = function(html) {
+            return $sce.trustAsHtml(html);
+        };
+    });
+</script>
+@endsection

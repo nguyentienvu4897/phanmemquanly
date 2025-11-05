@@ -1,0 +1,50 @@
+@extends('layouts.app')
+
+@section('css')
+    <link rel="stylesheet" type="text/css" href="{{ asset('lib/sweetalert/css/sweetalert.css') }}">
+    <link rel="stylesheet" type="text/css"
+          href="{{ asset('lib/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('pages/data-table/css/buttons.dataTables.min.css') }}">
+    <style>
+        .quotation-area {
+            border: 1px dashed green!important;
+            border-radius: 4px;
+        }
+        .quotation-item {
+            background-color: #2ecc71!important;
+            color: white;
+            border-radius: 4px;
+        }
+        .nav-quotation.nav-tabs .nav-link.active {
+            background: #fff;
+            color: #007bff;
+        }
+    </style>
+@endsection
+@section('title')
+    Chi tiết phiếu yêu cầu bảo hiểm: {{ $object['code'] }}
+@endsection
+@section('content')
+    <div ng-controller="ContractShow">
+        @include('insurance.requests.principle.form_show')
+    </div>
+
+@endsection
+
+@section('script')
+    <script src="{{ asset('lib/sweetalert/js/sweetalert.min.js') }}"></script>
+    <script src="{{ asset('pages/advance-elements/moment-with-locales.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('pages/ckeditor/ckeditor.js') }}"></script>
+    @include('insurance.requests.principle.partials.InsurancePrincipleRequest')
+    <script>
+        app.controller('ContractShow', function ($scope, $http, $sce, $rootScope) {
+            $scope.price_types = price_types;
+            @include('insurance.requests.principle.formJs')
+            $scope.form = new InsurancePrincipleRequest(@json($object), {mode: 'show', scope: $scope});
+            $scope.form.isShow = true;
+            $scope.loading = {};
+        });
+    </script>
+@endsection

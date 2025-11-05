@@ -1,0 +1,75 @@
+@extends('layouts.app')
+
+@section('css')
+    <link rel="stylesheet" type="text/css" href="{{ asset('lib/datatables.net-bs4/css/dataTables.bootstrap4.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('pages/data-table/css/buttons.dataTables.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('lib/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css') }}">
+@endsection
+
+@section('title')
+    {{$type == 'creating' ? 'Danh sách hàng hóa đang tạo' : 'Danh sách chờ nhập giá'}}
+@endsection
+
+@section('breadcrumb')
+@endsection
+
+@section('content')
+    <div class="row" ng-controller="Products">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-block">
+
+
+                    <table id="table-list">
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+@endsection
+
+@section('modal')
+
+@endsection
+
+@section('script')
+    <script src="{{ asset('lib/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('lib/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
+    <script>
+        let datatable = new DATATABLE('table-list', {
+            ajax: {
+                url: '{!! route('product2.searchData') !!}',
+                data: function (d, context) {
+                    DATATABLE.mergeSearch(d, context);
+                    d.type = "{{$type}}";
+                }
+            },
+            columns: [
+                {data: 'DT_RowIndex', orderable: false, title: "STT"},
+                {data: 'name', title: "Tên hàng"},
+                {data: 'model_name', orderable: false, title: "Model"},
+                {data: 'code', orderable: false, title: "Mã hàng"},
+                {data: 'brand', title: "Thương hiệu"},
+                {data: 'created_by', orderable: false, title: "Người tạo"},
+                {data: 'status', orderable: false, title: "Trạng thái"},
+                {data: 'action', orderable: false, title: "Hành động"}
+            ],
+            search_columns: [
+                {data: 'name', search_type: "text", placeholder: "Tên hàng hóa"},
+                {data: 'model_name', search_type: "text", placeholder: "Model"},
+                {data: 'code', search_type: "text", placeholder: "Mã hàng hóa"},
+                {data: 'created_by', search_type: "select-ajax", placeholder: "Người tạo", url: '{{ route("employee.searchEmployeeByKeyword") }}'},
+            ],
+            create_link: "{{ route('product2.create') }}"
+
+        }).datatable;
+
+
+    </script>
+    @include('partials.confirm')
+@endsection

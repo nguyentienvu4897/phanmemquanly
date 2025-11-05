@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateDivisionMarketDepartmentProvinceVehicleTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('division_market_department_province_vehicles', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->bigInteger('division_market_department_province_id');
+            $table->bigInteger('division_market_department_id');
+            $table->bigInteger('vehicle_manufact_id');
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('division_market_department_province_vehicle');
+    }
+}
